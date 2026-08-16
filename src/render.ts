@@ -85,8 +85,19 @@ function shortcutFragment(
 ): { styled: string; text: string } {
   const text = item.shortcut ?? "";
   if (!text) return { styled: "", text };
-  const color = active ? colors.selectedFg || colors.accent : colors.muted;
-  return { styled: `${color}${text}${colors.reset}${rowBg}`, text };
+  const keyColor = active ? colors.selectedFg || colors.accent : colors.accent;
+  const contextColor = colors.muted;
+  const styled = text
+    .split(/(prefix|, \+\d+|, | \+ )/g)
+    .filter((part) => part.length > 0)
+    .map((part) => {
+      const isContext =
+        part === "prefix" || part === ", " || part === " + " || /^, \+\d+$/.test(part);
+      const color = isContext ? contextColor : keyColor;
+      return `${color}${part}${colors.reset}${rowBg}`;
+    })
+    .join("");
+  return { styled, text };
 }
 
 export function renderDefaultItem(

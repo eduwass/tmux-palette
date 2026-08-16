@@ -31,6 +31,13 @@ export interface ActionContext {
   readonly cmdFile: string | undefined;
 }
 
+export type ShortcutLabel = {
+  /** Key label exactly as tmux reports it, such as "%", "C-n", or "C-Space". */
+  key: string;
+  /** True when the key is pressed after the tmux prefix; false for root/no-prefix keys. */
+  prefix: boolean;
+};
+
 export type Item = {
   icon?: string;
   /**

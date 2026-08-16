@@ -16,8 +16,9 @@ import {
   type RowAction,
 } from "./render";
 import { cursorTint, makeColors, popupFlags, resolveActiveTheme } from "./theme";
-import type { ActionContext, Item, PaletteDef, PopupAction } from "./types";
-import { userAliases, userNavigation, userShortcuts, userSizing } from "./userConfig";
+import { runtimeShortcutsForItems, type ShortcutMap } from "./tmuxShortcuts";
+import type { ActionContext, Item, PaletteDef, PopupAction, ShortcutLabel } from "./types";
+import { userAliases, userDisplay, userNavigation, userShortcuts, userSizing } from "./userConfig";
 
 export type PaletteLoader = (name: string) => Promise<PaletteDef | null>;
 
@@ -35,16 +36,45 @@ export function definePalette(def: PaletteDef): PaletteDef {
   return def;
 }
 
-function applyUserOverrides(items: Item[]): Item[] {
-  const shortcuts = userShortcuts();
-  const aliases = userAliases();
+export type UserOverrideOptions = {
+  shortcuts?: Record<string, string>;
+  runtimeShortcuts?: ShortcutMap;
+  aliases?: Record<string, string[]>;
+  showShortcuts?: boolean;
+};
+
+export function formatShortcutLabels(shortcuts: ShortcutLabel[], limit = 2): string | undefined {
+  if (!shortcuts.length) return undefined;
+  const shown = shortcuts
+    .slice(0, limit)
+    .map((shortcut) => (shortcut.prefix ? `prefix + ${shortcut.key}` : shortcut.key));
+  const hidden = shortcuts.length - shown.length;
+  return hidden > 0 ? `${shown.join(", ")}, +${hidden}` : shown.join(", ");
+}
+
+export function applyUserOverrides(items: Item[], options?: UserOverrideOptions): Item[] {
+  const shortcuts = options?.shortcuts ?? userShortcuts();
+  const runtimeShortcuts = options?.runtimeShortcuts;
+  const aliases = options?.aliases ?? userAliases();
+  const showShortcuts = options?.showShortcuts ?? userDisplay().showShortcuts ?? false;
   return items.map((i) => {
     const extra = aliases[i.title];
     return {
       ...i,
-      shortcut: i.shortcut ?? shortcuts[i.title],
+      shortcut:
+        shortcuts[i.title] ??
+        i.shortcut ??
+        (showShortcuts ? formatShortcutLabels(runtimeShortcuts?.[i.title] ?? []) : undefined),
       aliases: extra ? [...(i.aliases ?? []), ...extra] : i.aliases,
     };
+  });
+}
+
+function applyRuntimeUserOverrides(rawItems: Item[]): Item[] {
+  const display = userDisplay();
+  return applyUserOverrides(rawItems, {
+    runtimeShortcuts: display.showShortcuts ? runtimeShortcutsForItems(rawItems) : {},
+    showShortcuts: display.showShortcuts ?? false,
   });
 }
 
@@ -116,7 +146,7 @@ export async function runPalette(
   let theme = resolveActiveTheme(def.theme);
   let colors = makeColors(theme);
   let rawItems: Item[] = typeof def.items === "function" ? await def.items() : def.items;
-  let items: Item[] = applyUserOverrides(rawItems);
+  let items: Item[] = applyRuntimeUserOverrides(rawItems);
   let title = def.title ?? "Commands";
   const navKeys = buildNavKeys(userNavigation().vimKeys ?? false);
   let grouped = def.grouped !== false;
@@ -149,7 +179,7 @@ export async function runPalette(
     theme = resolveActiveTheme(d.theme);
     colors = makeColors(theme);
     rawItems = typeof d.items === "function" ? await d.items() : d.items;
-    items = applyUserOverrides(rawItems);
+    items = applyRuntimeUserOverrides(rawItems);
     title = d.title ?? "Commands";
     grouped = d.grouped !== false;
     emptyText = d.emptyText ?? "No results";

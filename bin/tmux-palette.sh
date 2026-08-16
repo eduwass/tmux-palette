@@ -61,10 +61,16 @@ done
 BORDERED=0
 [ "$WANT_BORDER" != "none" ] && BORDERED=1
 
+SHOW_SHORTCUTS="${TMUX_PALETTE_SHOW_SHORTCUTS:-$($TMUX_BIN show-option -gqv @palette-show-shortcuts 2>/dev/null || true)}"
+SHOW_SHORTCUTS_ENV=""
+if [ -n "$SHOW_SHORTCUTS" ]; then
+  SHOW_SHORTCUTS_ENV="TMUX_PALETTE_SHOW_SHORTCUTS='$(printf "%s" "$SHOW_SHORTCUTS" | sed "s/'/'\\\\''/g")' "
+fi
+
 # TMUX_PALETTE_BIN is set so { palette: "..." } subpalette chaining knows
 # how to invoke ourselves — without it we'd assume "tmux-palette" is on PATH.
 $TMUX_BIN display-popup "${BORDER_ARGS[@]}" -w "$W" -h "$H" -E \
-  "TMUX_PALETTE_CMD='$CMD_FILE' TMUX_PALETTE_BIN='$0' TMUX_PALETTE_PADX='$WANT_PADX' TMUX_PALETTE_BORDERED='$BORDERED' exec bun '$DIR/src/cli.ts'$ARG_STR"
+  "TMUX_PALETTE_CMD='$CMD_FILE' TMUX_PALETTE_BIN='$0' TMUX_PALETTE_PADX='$WANT_PADX' TMUX_PALETTE_BORDERED='$BORDERED' ${SHOW_SHORTCUTS_ENV}exec bun '$DIR/src/cli.ts'$ARG_STR"
 
 if [ -s "$CMD_FILE" ]; then
   CMD="$(cat "$CMD_FILE")"

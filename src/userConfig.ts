@@ -19,6 +19,26 @@ export function userShortcuts(): Record<string, string> {
   return _shortcuts;
 }
 
+export type Display = {
+  // When true, show discovered tmux shortcut labels next to commands.
+  // Defaults to false so existing palettes keep their current density.
+  showShortcuts?: boolean;
+};
+let _display: Display | null = null;
+function envBool(value: string | undefined): boolean | undefined {
+  if (value === undefined) return undefined;
+  if (/^(1|true|yes|on)$/i.test(value)) return true;
+  if (/^(0|false|no|off)$/i.test(value)) return false;
+  return undefined;
+}
+
+export function userDisplay(): Display {
+  const showShortcuts = envBool(process.env.TMUX_PALETTE_SHOW_SHORTCUTS);
+  if (!_display) _display = loadJSON<Display>("display.json", {});
+  if (showShortcuts !== undefined) return { ..._display, showShortcuts };
+  return _display;
+}
+
 let _aliases: Record<string, string[]> | null = null;
 export function userAliases(): Record<string, string[]> {
   if (!_aliases) _aliases = loadJSON<Record<string, string[]>>("aliases.json", {});
