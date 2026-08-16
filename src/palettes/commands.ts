@@ -18,7 +18,12 @@ export const commands = definePalette({
       description: "stacked",
       action: { tmux: "split-window -v -c '#{pane_current_path}'" },
     },
-    { icon: "󰅖", category: "Panes", title: "Close Pane", action: { tmux: "kill-pane" } },
+    {
+      icon: "󰅖",
+      category: "Panes",
+      title: "Close Pane",
+      action: { tmux: "kill-pane" },
+    },
     {
       icon: "󰒉",
       category: "Panes",
@@ -33,10 +38,30 @@ export const commands = definePalette({
       title: "Display Pane Numbers",
       action: { tmux: "display-panes" },
     },
-    { icon: "󰓡", category: "Panes", title: "Cycle Pane Layout", action: { tmux: "next-layout" } },
-    { icon: "󰁝", category: "Panes", title: "Swap Pane Up", action: { tmux: "swap-pane -U" } },
-    { icon: "󰁅", category: "Panes", title: "Swap Pane Down", action: { tmux: "swap-pane -D" } },
-    { icon: "󰍉", category: "Panes", title: "Zoom / Unzoom", action: { tmux: "resize-pane -Z" } },
+    {
+      icon: "󰓡",
+      category: "Panes",
+      title: "Cycle Pane Layout",
+      action: { tmux: "next-layout" },
+    },
+    {
+      icon: "󰁝",
+      category: "Panes",
+      title: "Swap Pane Up",
+      action: { tmux: "swap-pane -U" },
+    },
+    {
+      icon: "󰁅",
+      category: "Panes",
+      title: "Swap Pane Down",
+      action: { tmux: "swap-pane -D" },
+    },
+    {
+      icon: "󰍉",
+      category: "Panes",
+      title: "Zoom / Unzoom",
+      action: { tmux: "resize-pane -Z" },
+    },
     {
       icon: "󰆏",
       category: "Panes",
@@ -51,7 +76,12 @@ export const commands = definePalette({
       action: { tmux: "command-prompt -I '#{pane_title}' 'select-pane -T \"%1\"'" },
     },
     { icon: "󰁁", category: "Panes", title: "Move Pane to...", action: { palette: "move-pane" } },
-    { icon: "󰘖", category: "Panes", title: "Break to New Window", action: { tmux: "break-pane" } },
+    {
+      icon: "󰘖",
+      category: "Panes",
+      title: "Break to New Window",
+      action: { tmux: "break-pane" },
+    },
 
     {
       icon: "󰝰",
@@ -59,14 +89,24 @@ export const commands = definePalette({
       title: "New Window",
       action: { tmux: "new-window -c '#{pane_current_path}'" },
     },
-    { icon: "󰁔", category: "Windows", title: "Next Window", action: { tmux: "next-window" } },
+    {
+      icon: "󰁔",
+      category: "Windows",
+      title: "Next Window",
+      action: { tmux: "next-window" },
+    },
     {
       icon: "󰁍",
       category: "Windows",
       title: "Previous Window",
       action: { tmux: "previous-window" },
     },
-    { icon: "󰋚", category: "Windows", title: "Last Window", action: { tmux: "last-window" } },
+    {
+      icon: "󰋚",
+      category: "Windows",
+      title: "Last Window",
+      action: { tmux: "last-window" },
+    },
     {
       icon: "󰏫",
       category: "Windows",
@@ -112,7 +152,12 @@ export const commands = definePalette({
       title: "Previous Session",
       action: { tmux: "switch-client -p" },
     },
-    { icon: "󰍃", category: "Sessions", title: "Detach", action: { tmux: "detach-client" } },
+    {
+      icon: "󰍃",
+      category: "Sessions",
+      title: "Detach",
+      action: { tmux: "detach-client" },
+    },
     {
       icon: "󰆴",
       category: "Sessions",

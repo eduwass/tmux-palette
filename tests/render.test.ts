@@ -124,6 +124,34 @@ describe("renderDefaultItem active highlight", () => {
     expect(out).toContain("ACC"); // icon uses accent on inactive rows
     expect(out).toContain("MUTSplit"); // inactive title is muted
   });
+
+  test("inactive shortcut labels mute context and accent key tokens", () => {
+    const out = renderDefaultItem(
+      { ...item, shortcut: "prefix + %, prefix + h, +1" },
+      c,
+      false,
+      60,
+    );
+
+    expect(out).toContain("MUTprefix");
+    expect(out).toContain("MUT + ");
+    expect(out).toContain("ACC%");
+    expect(out).toContain("ACCh");
+    expect(out).toContain("MUT, +1");
+  });
+
+  test("active shortcut key tokens use selectedFg when available", () => {
+    const out = renderDefaultItem(
+      { ...item, shortcut: "prefix + %" },
+      { ...c, selectedFg: "SEL" },
+      true,
+      60,
+    );
+
+    expect(out).toContain("MUTprefix");
+    expect(out).toContain("MUT + ");
+    expect(out).toContain("SEL%");
+  });
 });
 
 describe("composeListBody", () => {

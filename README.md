@@ -105,6 +105,7 @@ set -g @plugin 'eduwass/tmux-palette'
 set -g @palette-key 'C-Space'             # optional, default: C-Space (no-prefix)
 set -g @palette-find-pane-key 'M-f'       # optional, no binding by default
 set -g @palette-move-pane-key 'M-m'       # optional, no binding by default
+set -g @palette-show-shortcuts 'on'       # optional, shows discovered shortcut labels
 ```
 
 Then `prefix + I` (TPM's install key) to install. TPM clones the repo,
@@ -192,6 +193,8 @@ Constraints
 - **Enter** to run the selected command.
 - **Esc** to cancel.
 - **Mouse** works too — click rows, scroll the wheel.
+- Turn on `showShortcuts` in `display.json` to show discovered tmux shortcut
+  labels next to commands.
 
 **Auto-aliases**: initials of multi-word titles match automatically. Type `nw` for "New
 Window", `cs` for "Choose Session", `sh` for "Split Horizontal", etc.
@@ -357,6 +360,38 @@ stops.
 `vimKeys` adds **Ctrl+J/K** for moving down/up and **Ctrl+U/D** for paging,
 replacing the search-box edit bindings for those keys. Default: `false`.
 
+### `display.json` — visible labels and density
+
+```json
+{
+  "showShortcuts": true
+}
+```
+
+All keys optional. `showShortcuts` asks tmux for live key bindings and shows
+matching shortcut labels next to commands. Labels include whether a key is
+pressed after your tmux prefix, so `Split Horizontal` may show `prefix + %` and
+`New Window` may show `prefix + c`. If tmux bindings cannot be read, or a
+binding cannot be matched safely to a palette command, no label is shown.
+
+When a command has multiple matching bindings, labels are shown in priority
+order: no-prefix/root bindings first, then prefix bindings in tmux's list order.
+The default renderer shows the first two labels and summarizes the rest, for
+example `prefix + n, prefix + C-n, +1`.
+
+TPM users can set the same behavior from `.tmux.conf` instead:
+
+```tmux
+set -g @palette-show-shortcuts 'on'
+```
+
+Direct bindings also read `@palette-show-shortcuts` at launch time:
+
+```tmux
+set -g @palette-show-shortcuts 'on'
+bind -n C-Space run-shell "~/Sites/tmux-palette/bin/tmux-palette.sh"
+```
+
 ### `sizing.json` — popup dimensions and borders
 
 ```json
@@ -515,6 +550,8 @@ actually press:
 ```
 
 Keys are item titles; values are whatever text you want on the right side.
+These labels override discovered shortcut labels from `display.json`, so this is
+also the escape hatch for terminal remaps tmux cannot see.
 
 ### `aliases.json` — extra visible alias chips
 
